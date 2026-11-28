@@ -9,13 +9,11 @@ import UserContext from "@/context/UserContext";
 import { msgInfo, userInfo } from "@/utils/types";
 import "dotenv/config.js";
 import LoginContext from "@/context/CoinContex";
-import { useWallet } from "@solana/wallet-adapter-react";
 import SocketProvider from "@/contexts/SocketContext";
 
 export const queryClient = new QueryClient();
 
 export default function Providers({ children }: { children: ReactNode }) {
-  const wallet = useWallet();
   const [user, setUser] = useState<userInfo>({} as userInfo);
   const [login, setLogin] = useState(false);
   const [isLoading, setIsLoading] = useState(false);

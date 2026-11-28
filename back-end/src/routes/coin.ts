@@ -22,3 +22,5 @@ router.get('/', async (req, res) => {
 router.post('/king', async (req, res) => {
     const data = coinKing();
 })
+
+export default router;

@@ -1,5 +1,33 @@
 # Pump.fun Backend
 
+## Copy trading bot
+
+The bot tracks every wallet trading on the platform, scores it on realized PnL,
+win rate and activity, and mirrors the calls of the traders a user chooses.
+
+- **Discovery** - `services/traderDiscovery.ts` replays the platform trade ledger
+  (`CoinStatus.record`, written by the swap listener) every `COPY_TRADE_SCAN_MS`
+  milliseconds (default 5 min, `0` disables the loop). `swapDirection` 1 is
+  treated as a sell; flip `SELL_DIRECTION` if a restored listener uses the
+  opposite mapping.
+- **Live ingestion** - `POST /copytrade/ingest` takes one trade and runs the same
+  pipeline, so the swap listener can push trades as they happen.
+- **Scoring** - `services/traderAnalytics.ts` keeps average-cost PnL per coin;
+  `services/signalQuality.ts` scores each call 0-100 on the trader's record,
+  conviction (size vs their average) and price momentum.
+- **Copying** - `services/copyEngine.ts` mirrors buys and sells for every active
+  follower, using their allocation, max-per-trade and quality threshold. Every
+  decision (filled, skipped, why) is stored as a `CopyOrder`.
+- **Execution mode** - wallets default to `paper`: fills are simulated against
+  the user's copy balance. `live` wallets are rejected until a signer is wired up.
+
+Endpoints: `GET /copytrade/traders`, `GET /copytrade/traders/export.csv`,
+`GET /copytrade/traders/:wallet`, `GET /copytrade/signals`, `POST /copytrade/scan`,
+`POST /copytrade/ingest`, `GET /copytrade/wallet/:userWallet`,
+`POST /copytrade/wallet/deposit`, `GET /copytrade/subscriptions/:userWallet`,
+`POST /copytrade/subscribe`, `DELETE /copytrade/subscribe/:id`,
+`GET /copytrade/orders/:userWallet`.
+
 ## Run tests
 
 ### Prepare local MongoDb
